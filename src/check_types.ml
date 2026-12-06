@@ -53,13 +53,22 @@ let canon_of_typ env t =
   | TypName q -> canon_of_qualid env q
   | TypRange (q, _, _) -> canon_of_qualid env q
 
+(*########changement#####################*)
+
+let is_float t = (t = t_float || t = t_univ_real)
+
+let is_int_type t =
+  t <> "" && t <> t_bool && t <> t_char && not (is_float t)
+
+let is_numeric t = is_int_type t || is_float t
+
 (* strong typing: strict equality, except t_univ *)
 let same_type a b =
   if a = "" || b = "" then false
   else if a = b then true
-  (* universal_integer : compatible avec tout sauf bool et char *)
-  else if a = t_univ_int && b <> t_bool && b <> t_char then true
-  else if b = t_univ_int && a <> t_bool && a <> t_char then true
+  (* universal_integer : compatible uniquement avec les types entiers *)
+  else if a = t_univ_int && is_int_type b then true
+  else if b = t_univ_int && is_int_type a then true
   (* universal_real : compatible uniquement avec float *)
   else if a = t_univ_real && b = t_float then true
   else if b = t_univ_real && a = t_float then true
@@ -87,7 +96,7 @@ let string_of_binop = function
   | AndThen -> "and then"
   | OrElse -> "or else"
 
-
+(*######changement dans unop(neg)et abs########*)
 (* returns the type of an expression, and checks on the way *)
 let rec type_of_expr env e =
   match e with
@@ -102,12 +111,12 @@ let rec type_of_expr env e =
       t_bool
   | Unop (Negative, e1) ->
       let t = type_of_expr env e1 in
-      if not (same_type t t_int) && not (same_type t t_float) then
+      if not (is_numeric t) then
         error "opérande de « - » doit être numérique";
       t
   | Unop (Abs, e1) ->
       let t = type_of_expr env e1 in
-      if not (same_type t t_int) && not (same_type t t_float) then
+      if not (is_numeric t) then
         error "opérande de « abs » doit être numérique";
       t
   | Binop (a, op, b) -> type_of_binop env op a b
@@ -127,13 +136,13 @@ and type_of_lookup env q =
   | Some EType
   | Some (ESubtype _) -> canon_of_qualid env q
 
-
+(**########changement Pow###############""*)
 (* binop typing : arith, compare or boolean depending on op *)
 and type_of_binop env op a b =
   let ta = type_of_expr env a in
   let tb = type_of_expr env b in
   match op with
-  | Plus | Minus | Times | Div | Mod | Rem | Pow ->
+  | Plus | Minus | Times | Div | Mod | Rem ->
       if not (same_type ta tb) then
         error (Printf.sprintf "opérandes incompatibles pour %s"
                 (string_of_binop op));
@@ -142,6 +151,12 @@ and type_of_binop env op a b =
       (* if one side is universal, keep the concrete one *)
       if ta = t_univ_int || ta = t_univ_real then tb
       else ta
+  | Pow ->
+      if not (is_numeric ta) then
+        error "la base de « ** » doit être numérique";
+      if not (same_type tb t_int) then
+        error "l'exposant de « ** » doit être Integer";
+      ta
   | Eq | Neq | Lt | Lte | Gt | Gte ->
       if not (same_type ta tb) then
         error "comparaison entre types incompatibles";
