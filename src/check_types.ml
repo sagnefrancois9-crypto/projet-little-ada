@@ -58,8 +58,8 @@ let same_type a b =
   if a = "" || b = "" then false
   else if a = b then true
   (* universal_integer : compatible avec tout sauf bool et char *)
-  else if a = t_univ_int && b <> t_bool && b <> t_char then true
-  else if b = t_univ_int && a <> t_bool && a <> t_char then true
+  else if a = t_univ_int && b <> t_bool && b <> t_char && b <> t_float && b <> t_univ_real then true
+  else if b = t_univ_int && a <> t_bool && a <> t_char && b <> t_float && b <> t_univ_real then true
   (* universal_real : compatible uniquement avec float *)
   else if a = t_univ_real && b = t_float then true
   else if b = t_univ_real && a = t_float then true
@@ -133,7 +133,7 @@ and type_of_binop env op a b =
   let ta = type_of_expr env a in
   let tb = type_of_expr env b in
   match op with
-  | Plus | Minus | Times | Div | Mod | Rem | Pow ->
+  | Plus | Minus | Times | Div | Mod | Rem | ->
       if not (same_type ta tb) then
         error (Printf.sprintf "opérandes incompatibles pour %s"
                 (string_of_binop op));
@@ -142,6 +142,14 @@ and type_of_binop env op a b =
       (* if one side is universal, keep the concrete one *)
       if ta = t_univ_int || ta = t_univ_real then tb
       else ta
+
+  | Pow -> 
+      if not (same_type tb t_int) then
+        error "l'exposant de « ** » doit être Integer";
+      ta
+      if not(same_type ta t_int) && not(same_type ta t_float) then
+        error "la base de « ** » doit être un float ou un integer ";
+
   | Eq | Neq | Lt | Lte | Gt | Gte ->
       if not (same_type ta tb) then
         error "comparaison entre types incompatibles";
