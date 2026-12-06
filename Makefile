@@ -9,6 +9,7 @@ OCAMLLEX  = ocamllex
 OCAMLYACC = ocamlyacc
 
 SRC = src
+BIN= bin
 OBJS = $(SRC)/ast.cmo \
             $(SRC)/parser.cmo  \
             $(SRC)/lexer.cmo \
@@ -18,7 +19,7 @@ OBJS = $(SRC)/ast.cmo \
             $(SRC)/check_types.cmo  \
             $(SRC)/main.cmo
 
-TARGET = little_ada
+TARGET = $(BIN)/little_ada
 
 .PHONY: all clean test
 
