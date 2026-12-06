@@ -146,9 +146,11 @@ and type_of_binop env op a b =
   | Pow -> 
       if not (same_type tb t_int) then
         error "l'exposant de « ** » doit être Integer";
-      ta
-      if not(same_type ta t_int) && not(same_type ta t_float) then
+      
+        if not(same_type ta t_int) && not(same_type ta t_float) then
         error "la base de « ** » doit être un float ou un integer ";
+      ta
+      
 
   | Eq | Neq | Lt | Lte | Gt | Gte ->
       if not (same_type ta tb) then
