@@ -133,7 +133,7 @@ and type_of_binop env op a b =
   let ta = type_of_expr env a in
   let tb = type_of_expr env b in
   match op with
-  | Plus | Minus | Times | Div | Mod | Rem | ->
+  | Plus | Minus | Times | Div | Mod | Rem  ->
       if not (same_type ta tb) then
         error (Printf.sprintf "opérandes incompatibles pour %s"
                 (string_of_binop op));
