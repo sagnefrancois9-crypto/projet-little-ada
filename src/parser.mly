@@ -85,9 +85,9 @@ decl:
         { DeclRename ($1, $3, $5) }
     
     | TYPE IDENT IS RANGE expr DOTDOT expr SEMI
-        { DeclType (String.lowercase_ascii $2, $5, $7) }
+        { DeclType ( $2, $5, $7) }
     | SUBTYPE IDENT IS type_expr SEMI
-        { DeclSubtype (String.lowercase_ascii $2, $4) }
+        { DeclSubtype ( $2, $4) }
     | proc_decl { $1 }
     | func_decl { $1 }
 ;
@@ -155,13 +155,13 @@ body:
     | loop_label WHILE expr LOOP instrs END LOOP end_label SEMI
         { While ($1, $3, $5, $8) }
     | loop_label FOR IDENT IN rev_opt for_range LOOP instrs END LOOP end_label SEMI
-        { For ($1, String.lowercase_ascii $3, $5, $6, $8, $11) }
+        { For ($1, $3, $5, $6, $8, $11) }
     | IF expr THEN instrs elsifs else_opt END IF SEMI
         { If (($2, $4) :: $5, $6) }
     | CASE expr IS alts END CASE SEMI
         { Case ($2, $4) }
     | GOTO IDENT SEMI
-        { Goto (String.lowercase_ascii $2) }
+        { Goto ( $2) }
     | EXIT exit_name exit_cond SEMI
         { Exit ($2, $3) }
     | RETURN SEMI      { Return None }
@@ -176,12 +176,12 @@ for_range:
 
 loop_label:
     |              { None }
-    | IDENT COLON  { Some (String.lowercase_ascii $1) }
+    | IDENT COLON  { Some $1 }
 ;
 
 end_label:
     |              { None }
-    | IDENT        { Some (String.lowercase_ascii $1) }
+    | IDENT        { Some $1 }
 ;
 
 rev_opt:
@@ -207,7 +207,7 @@ exit_cond:
 
 exit_name:
     |              { None }
-    | IDENT        { Some (String.lowercase_ascii $1) }
+    | IDENT        { Some $1 }
 ;
 
 
